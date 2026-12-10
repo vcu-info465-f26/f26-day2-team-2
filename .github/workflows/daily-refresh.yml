@@ -42,12 +42,21 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add data/
+
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
             git commit -m "Daily FDA data refresh"
-            git restore project.db || true
+
+            # Remove any generated/uncommitted changes before rebasing
+            git reset --hard HEAD
+            git clean -fd
+
+            # Get anything added to main while the workflow was running
             git pull --rebase origin main
+
+            # Push refreshed data back to main
             git push origin HEAD:main
           fi
